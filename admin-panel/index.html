@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LegislativoTimer – Painel de controle</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙</text></svg>">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 20px; background: #0f1e2c; color: #e7eef7; min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    .card { background: #162836; border: 1px solid #2e4a63; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    input, button { font-size: 1rem; padding: 10px 14px; border-radius: 8px; border: 1px solid #3e709f; }
+    input { background: #1e3548; color: #e7eef7; width: 100%; margin-bottom: 10px; }
+    button { background: #2f5b83; color: #fff; border: none; cursor: pointer; margin-right: 8px; margin-top: 4px; }
+    button:hover { background: #3d6d99; }
+    button.danger { background: #6e3947; }
+    button.danger:hover { background: #834656; }
+    label { display: block; margin-bottom: 4px; color: #9ab; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #2e4a63; }
+    th { color: #9ab; font-weight: 600; }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .row input { flex: 1; min-width: 140px; margin-bottom: 0; }
+    .msg { padding: 10px; border-radius: 8px; margin-top: 10px; }
+    .msg.err { background: #4a2a2a; color: #f88; }
+    .msg.ok { background: #2a4a2a; color: #8f8; }
+    .toolbar { margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+    small { color: #7a8; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LegislativoTimer – Painel de controle</h1>
+    <p class="msg" id="corsWarn" style="background:#3a3520;color:#fd8;">Se não entrar ou der erro de rede/CORS, use o servidor local: na pasta <code>admin-panel</code> rode <code>python -m http.server 8080</code> e abra <a href="http://localhost:8080" target="_blank">http://localhost:8080</a></p>
+
+    <!-- Login -->
+    <div id="loginCard" class="card">
+      <h2>Entrar como administrador</h2>
+      <label>URL do Supabase</label>
+      <input type="url" id="supabaseUrl" placeholder="https://xxx.supabase.co">
+      <label>Chave anon (anon key)</label>
+      <input type="password" id="anonKey" placeholder="eyJhbGc...">
+      <label>E-mail</label>
+      <input type="email" id="loginEmail" placeholder="seu@email.com">
+      <label>Senha</label>
+      <input type="password" id="loginPassword" placeholder="••••••••">
+      <button type="button" id="btnLogin">Entrar</button>
+      <div id="loginMsg" class="msg hidden"></div>
+    </div>
+
+    <!-- Logado -->
+    <div id="panelCard" class="card hidden">
+      <div class="toolbar">
+        <span id="userInfo" style="margin-right:12px;"></span>
+        <button type="button" id="btnLogout">Sair</button>
+        <button type="button" id="btnAddUser">+ Novo usuário</button>
+      </div>
+      <div id="panelMsg" class="msg hidden"></div>
+
+      <h2>Usuários do tenant</h2>
+      <div id="userList"></div>
+
+      <!-- Modal Novo / Editar -->
+      <div id="userFormCard" class="card hidden" style="margin-top:16px;">
+        <h3 id="formTitle">Novo usuário</h3>
+        <input type="hidden" id="editUserId">
+        <label>E-mail</label>
+        <input type="email" id="formEmail" placeholder="email@exemplo.org">
+        <label>Senha <small>(só para novo usuário)</small></label>
+        <input type="password" id="formPassword" placeholder="••••••••">
+        <label>Nome de exibição</label>
+        <input type="text" id="formDisplayName" placeholder="Nome">
+        <label>Validade <small>(yyyy-mm-dd, vazio = sem limite)</small></label>
+        <input type="date" id="formValidUntil">
+        <label><input type="checkbox" id="formIsAdmin"> Administrador</label>
+        <div class="toolbar" style="margin-top:12px;">
+          <button type="button" id="btnSaveUser">Salvar</button>
+          <button type="button" id="btnCancelForm">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_URL = 'lt_admin_url';
+    const STORAGE_ANON = 'lt_admin_anon';
+
+    let accessToken = null;
+    let profile = null;
+    let supabaseUrl = '';
+
+    const loginCard = document.getElementById('loginCard');
+    const panelCard = document.getElementById('panelCard');
+    const userList = document.getElementById('userList');
+    const userFormCard = document.getElementById('userFormCard');
+
+    function msg(el, text, isErr) {
+      el.textContent = text;
+      el.className = 'msg ' + (isErr ? 'err' : 'ok');
+      el.classList.remove('hidden');
+    }
+    function hideMsg(el) { el.classList.add('hidden'); }
+
+    function loadStored() {
+      try {
+        const u = localStorage.getItem(STORAGE_URL);
+        const a = localStorage.getItem(STORAGE_ANON);
+        if (u) document.getElementById('supabaseUrl').value = u;
+        if (a) document.getElementById('anonKey').value = a;
+      } catch (_) {}
+    }
+    function saveStored() {
+      try {
+        localStorage.setItem(STORAGE_URL, document.getElementById('supabaseUrl').value.trim());
+        localStorage.setItem(STORAGE_ANON, document.getElementById('anonKey').value);
+      } catch (_) {}
+    }
+
+    async function login() {
+      const url = document.getElementById('supabaseUrl').value.trim();
+      const anon = document.getElementById('anonKey').value.trim();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const loginMsg = document.getElementById('loginMsg');
+      if (!url || !anon || !email || !password) {
+        msg(loginMsg, 'Preencha URL, chave anon, e-mail e senha.', true);
+        return;
+      }
+      hideMsg(loginMsg);
+      try {
+        const res = await fetch(url + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'apikey': anon },
+          body: JSON.stringify({ email, password })
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) { data = { message: await res.text() }; }
+        if (!res.ok) {
+          msg(loginMsg, data.error_description || data.msg || data.message || data.error || 'Login falhou', true);
+          return;
+        }
+        accessToken = data.access_token;
+        supabaseUrl = url;
+        saveStored();
+        await loadProfile();
+        if (!profile) {
+          msg(loginMsg, 'Perfil não encontrado ou você não é admin.', true);
+          accessToken = null;
+          return;
+        }
+        if (!profile.is_admin) {
+          msg(loginMsg, 'Apenas administradores podem acessar.', true);
+          accessToken = null;
+          return;
+        }
+        loginCard.classList.add('hidden');
+        panelCard.classList.remove('hidden');
+        document.getElementById('userInfo').textContent = profile.display_name + ' (' + profile.email + ')';
+        await refreshUserList();
+      } catch (e) {
+        const txt = e.message || String(e);
+        const hint = (txt.indexOf('CORS') >= 0 || txt.indexOf('Failed to fetch') >= 0 || txt.indexOf('NetworkError') >= 0)
+          ? ' Use servidor local: na pasta admin-panel execute "python -m http.server 8080" e abra http://localhost:8080'
+          : '';
+        msg(loginMsg, 'Erro: ' + txt + hint, true);
+      }
+    }
+
+    async function loadProfile() {
+      const res = await fetch(supabaseUrl + '/rest/v1/rpc/get_my_profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': document.getElementById('anonKey').value,
+          'Authorization': 'Bearer ' + accessToken
+        },
+        body: '{}'
+      });
+      if (!res.ok) { profile = null; return; }
+      const arr = await res.json();
+      profile = arr && arr[0] ? arr[0] : null;
+    }
+
+    async function refreshUserList() {
+      const anon = document.getElementById('anonKey').value;
+      const res = await fetch(supabaseUrl + '/rest/v1/rpc/get_tenant_profiles', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': anon,
+          'Authorization': 'Bearer ' + accessToken
+        },
+        body: JSON.stringify({ p_tenant_id: profile.tenant_id })
+      });
+      if (!res.ok) {
+        userList.innerHTML = '<p class="msg err">Erro ao carregar lista.</p>';
+        return;
+      }
+      const list = await res.json();
+      if (list.length === 0) {
+        userList.innerHTML = '<p>Nenhum usuário.</p>';
+        return;
+      }
+      let html = '<table><thead><tr><th>E-mail</th><th>Nome</th><th>Admin</th><th>Validade</th><th>Ações</th></tr></thead><tbody>';
+      for (const u of list) {
+        html += '<tr><td>' + (u.email || '') + '</td><td>' + (u.display_name || '') + '</td><td>' + (u.is_admin ? 'Sim' : 'Não') + '</td><td>' + (u.valid_until || '-') + '</td><td>';
+        html += '<button type="button" data-action="edit" data-id="' + u.id + '" data-email="' + (u.email||'') + '" data-name="' + (u.display_name||'') + '" data-admin="' + u.is_admin + '" data-until="' + (u.valid_until||'') + '">Editar</button> ';
+        html += '<button type="button" data-action="reset" data-id="' + u.id + '" data-email="' + (u.email||'') + '">Redefinir senha</button> ';
+        html += '<button type="button" class="danger" data-action="delete" data-id="' + u.id + '" data-email="' + (u.email||'') + '">Remover</button>';
+        html += '</td></tr>';
+      }
+      html += '</tbody></table>';
+      userList.innerHTML = html;
+      userList.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => handleAction(btn));
+      });
+    }
+
+    function handleAction(btn) {
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const email = btn.dataset.email;
+      if (action === 'edit') {
+        document.getElementById('formTitle').textContent = 'Editar usuário';
+        document.getElementById('editUserId').value = id;
+        document.getElementById('formEmail').value = email;
+        document.getElementById('formEmail').readOnly = true;
+        document.getElementById('formPassword').value = '';
+        document.getElementById('formPassword').placeholder = '(deixe vazio para não alterar)';
+        document.getElementById('formDisplayName').value = btn.dataset.name || '';
+        document.getElementById('formValidUntil').value = btn.dataset.until || '';
+        document.getElementById('formIsAdmin').checked = btn.dataset.admin === 'true';
+        userFormCard.classList.remove('hidden');
+      } else if (action === 'reset') {
+        const newPass = prompt('Nova senha para ' + email + ':');
+        if (newPass) resetPassword(id, newPass);
+      } else if (action === 'delete') {
+        if (confirm('Remover usuário ' + email + '? O usuário não poderá mais entrar.')) deleteUser(id);
+      }
+    }
+
+    document.getElementById('btnAddUser').addEventListener('click', () => {
+      document.getElementById('formTitle').textContent = 'Novo usuário';
+      document.getElementById('editUserId').value = '';
+      document.getElementById('formEmail').value = '';
+      document.getElementById('formEmail').readOnly = false;
+      document.getElementById('formPassword').value = '';
+      document.getElementById('formPassword').placeholder = '••••••••';
+      document.getElementById('formDisplayName').value = '';
+      document.getElementById('formValidUntil').value = '';
+      document.getElementById('formIsAdmin').checked = false;
+      userFormCard.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCancelForm').addEventListener('click', () => userFormCard.classList.add('hidden'));
+
+    async function saveUser() {
+      const panelMsg = document.getElementById('panelMsg');
+      hideMsg(panelMsg);
+      const editId = document.getElementById('editUserId').value;
+      const email = document.getElementById('formEmail').value.trim();
+      const password = document.getElementById('formPassword').value;
+      const displayName = document.getElementById('formDisplayName').value.trim();
+      const validUntil = document.getElementById('formValidUntil').value || null;
+      const isAdmin = document.getElementById('formIsAdmin').checked;
+      const anon = document.getElementById('anonKey').value;
+
+      if (editId) {
+        const res = await fetch(supabaseUrl + '/rest/v1/rpc/update_tenant_profile', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': anon,
+            'Authorization': 'Bearer ' + accessToken
+          },
+          body: JSON.stringify({
+            p_tenant_id: profile.tenant_id,
+            p_email: email,
+            p_display_name: displayName || '',
+            p_is_admin: isAdmin,
+            p_valid_until: validUntil || null
+          })
+        });
+        if (!res.ok) {
+          msg(panelMsg, 'Erro ao atualizar: ' + (await res.text()), true);
+          return;
+        }
+        msg(panelMsg, 'Perfil atualizado.', false);
+      } else {
+        if (!password) { msg(panelMsg, 'Informe a senha do novo usuário.', true); return; }
+        const res = await fetch(supabaseUrl + '/functions/v1/create-user', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': anon,
+            'Authorization': 'Bearer ' + accessToken
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            display_name: displayName || '',
+            is_admin: isAdmin,
+            valid_until: validUntil
+          })
+        });
+        const text = await res.text();
+        if (!res.ok) {
+          const errMsg = res.status === 401 ? 'Sessão expirada. Faça login novamente (Sair e entrar).' : (() => { try { const j = JSON.parse(text); return j.error || text; } catch (_) { return text || 'Erro ao criar usuário'; } })();
+          msg(panelMsg, errMsg, true);
+          return;
+        }
+        msg(panelMsg, 'Usuário criado.', false);
+      }
+      userFormCard.classList.add('hidden');
+      await refreshUserList();
+    }
+    document.getElementById('btnSaveUser').addEventListener('click', saveUser);
+
+    async function resetPassword(userId, newPassword) {
+      const panelMsg = document.getElementById('panelMsg');
+      hideMsg(panelMsg);
+      const res = await fetch(supabaseUrl + '/functions/v1/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': document.getElementById('anonKey').value, 'Authorization': 'Bearer ' + accessToken },
+        body: JSON.stringify({ user_id: userId, new_password: newPassword })
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        try { const j = JSON.parse(text); msg(panelMsg, j.error || text, true); } catch (_) { msg(panelMsg, text, true); }
+        return;
+      }
+      msg(panelMsg, 'Senha redefinida.', false);
+    }
+
+    async function deleteUser(userId) {
+      const panelMsg = document.getElementById('panelMsg');
+      hideMsg(panelMsg);
+      const res = await fetch(supabaseUrl + '/functions/v1/delete-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': document.getElementById('anonKey').value, 'Authorization': 'Bearer ' + accessToken },
+        body: JSON.stringify({ user_id: userId })
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        try { const j = JSON.parse(text); msg(panelMsg, j.error || text, true); } catch (_) { msg(panelMsg, text, true); }
+        return;
+      }
+      msg(panelMsg, 'Usuário removido.', false);
+      await refreshUserList();
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      accessToken = null;
+      profile = null;
+      panelCard.classList.add('hidden');
+      userFormCard.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+    });
+
+    document.getElementById('btnLogin').addEventListener('click', login);
+    loadStored();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "supabaseUrl": "https://SEU_PROJECT_ID.supabase.co",
+  "supabaseAnonKey": "sua-chave-anon-publica",
+  "updateCheckUrl": "https://bkrzceraqesbsptqerdx.supabase.co/storage/v1/object/public/releases/update.json",
+  "softwareExpirationDate": "2026-12-31"
+}

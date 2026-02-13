@@ -1,0 +1,5 @@
+{
+  "supabaseUrl": "https://bkrzceraqesbsptqerdx.supabase.co",
+  "supabaseAnonKey": "sb_publishable_K8vPAnjM37m4X_ctuxX_Gw_jKD9lug0",
+  "updateCheckUrl": "https://bkrzceraqesbsptqerdx.supabase.co/storage/v1/object/public/releases/update.json"
+}

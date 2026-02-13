@@ -1,0 +1,345 @@
+<UserControl x:Class="LegislativoTimer.Wpf.Views.UsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="500" d:DesignWidth="900">
+    <UserControl.Resources>
+        <Style x:Key="SectionBorderStyle" TargetType="Border">
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="#102030"/>
+            <Setter Property="BorderBrush" Value="#2E4A63"/>
+        </Style>
+
+        <Style x:Key="ToolbarButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="108"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Foreground" Value="#F1F7FF"/>
+            <Setter Property="Background" Value="#2F5B83"/>
+            <Setter Property="BorderBrush" Value="#3E709F"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Bahnschrift"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3D6D99"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#244663"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ActionButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ToolbarButtonStyle}">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+
+        <Style x:Key="DangerActionButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ActionButtonStyle}">
+            <Setter Property="Background" Value="#6E3947"/>
+            <Setter Property="BorderBrush" Value="#8A4D5E"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#834656"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#592D39"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="InputTextStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Foreground" Value="#0F1E2C"/>
+            <Setter Property="Background" Value="#E7EEF7"/>
+            <Setter Property="BorderBrush" Value="#A8BDD2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Bahnschrift"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="InputPasswordStyle" TargetType="PasswordBox">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Foreground" Value="#0F1E2C"/>
+            <Setter Property="Background" Value="#E7EEF7"/>
+            <Setter Property="BorderBrush" Value="#A8BDD2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Bahnschrift"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="GridStyle" TargetType="DataGrid">
+            <Setter Property="Background" Value="#0E1B28"/>
+            <Setter Property="Foreground" Value="#DCE7F3"/>
+            <Setter Property="BorderBrush" Value="#304B64"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="RowBackground" Value="#122233"/>
+            <Setter Property="AlternatingRowBackground" Value="#15293B"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#243C52"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#243C52"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="CanUserReorderColumns" Value="False"/>
+            <Setter Property="CanUserResizeColumns" Value="True"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="FontFamily" Value="Bahnschrift"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="RowHeight" Value="36"/>
+            <Setter Property="ColumnHeaderHeight" Value="38"/>
+        </Style>
+
+        <Style x:Key="GridHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#21394E"/>
+            <Setter Property="Foreground" Value="#EDF4FC"/>
+            <Setter Property="BorderBrush" Value="#365672"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="Bahnschrift"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="GridCellStyle" TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Foreground" Value="#DCE7F3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#2E5A82"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GridRowStyle" TargetType="DataGridRow">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#122233"/>
+            <Setter Property="Foreground" Value="#DCE7F3"/>
+            <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#15293B"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#20384E"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#2E5A82"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0C1622" Offset="0"/>
+                <GradientStop Color="#15283C" Offset="0.62"/>
+                <GradientStop Color="#1F344A" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Canvas IsHitTestVisible="False">
+            <Ellipse Width="380" Height="380" Canvas.Left="-120" Canvas.Top="-140" Fill="#2A4E73" Opacity="0.32"/>
+            <Ellipse Width="460" Height="460" Canvas.Right="-180" Canvas.Bottom="-180" Fill="#234563" Opacity="0.28"/>
+            <Rectangle Width="500" Height="500" Canvas.Left="540" Canvas.Top="-270" Fill="#122132" Opacity="0.34">
+                <Rectangle.RenderTransform>
+                    <RotateTransform Angle="25"/>
+                </Rectangle.RenderTransform>
+            </Rectangle>
+        </Canvas>
+
+        <Border Margin="18"
+                Padding="18"
+                CornerRadius="22"
+                BorderThickness="1.4"
+                Background="#162638"
+                BorderBrush="#2E4C66">
+            <Border.Effect>
+                <DropShadowEffect Color="#04090F" BlurRadius="24" ShadowDepth="0" Opacity="0.62"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Gestao de Usuarios"
+                                   FontFamily="Bahnschrift"
+                                   FontWeight="Bold"
+                                   FontSize="30"
+                                   Foreground="#F2F7FD"/>
+                        <TextBlock Text="Controle de acessos do sistema legislativo"
+                                   FontFamily="Bahnschrift"
+                                   Foreground="#AFC1D4"
+                                   Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding SelectedUserLabel}"
+                                   FontFamily="Bahnschrift"
+                                   Foreground="#CFE0F1"
+                                   FontWeight="SemiBold"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Content="Voltar" Command="{Binding BackCommand}" Style="{StaticResource ToolbarButtonStyle}" />
+                        <Button Content="Atualizar" Command="{Binding RefreshCommand}" Style="{StaticResource ToolbarButtonStyle}" Margin="0" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1"
+                        Style="{StaticResource SectionBorderStyle}"
+                        Padding="0"
+                        Margin="0,0,0,12">
+                    <DataGrid ItemsSource="{Binding Users}"
+                              SelectedItem="{Binding SelectedUser}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              AlternationCount="2"
+                              Style="{StaticResource GridStyle}"
+                              ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
+                              CellStyle="{StaticResource GridCellStyle}"
+                              RowStyle="{StaticResource GridRowStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="80" />
+                            <DataGridTextColumn Header="Usuario" Binding="{Binding Username}" Width="*" />
+                            <DataGridCheckBoxColumn Header="Admin" Binding="{Binding IsAdmin}" Width="90" />
+                            <DataGridTextColumn Header="Expiracao" Binding="{Binding ExpirationDate}" Width="180" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <Grid Grid.Row="2" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource SectionBorderStyle}" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="Novo usuario"
+                                       FontWeight="Bold"
+                                       FontSize="18"
+                                       FontFamily="Bahnschrift"
+                                       Foreground="#EEF5FD"
+                                       Margin="0,0,0,10" />
+
+                            <TextBlock Text="Usuario"
+                                       Foreground="#AFC1D4"
+                                       FontFamily="Bahnschrift"
+                                       Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource InputTextStyle}"
+                                     Text="{Binding NewUsername, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock Text="Senha"
+                                       Foreground="#AFC1D4"
+                                       FontFamily="Bahnschrift"
+                                       Margin="0,0,0,4"/>
+                            <PasswordBox Style="{StaticResource InputPasswordStyle}"
+                                         PasswordChanged="OnNewPasswordChanged" />
+
+                            <TextBlock Text="Expiracao (yyyy-MM-dd)"
+                                       Foreground="#AFC1D4"
+                                       FontFamily="Bahnschrift"
+                                       Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource InputTextStyle}"
+                                     Text="{Binding NewExpiration, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <CheckBox Margin="0,0,0,10"
+                                      Content="Administrador"
+                                      IsChecked="{Binding NewUserIsAdmin}"
+                                      Foreground="#D7E4F2"
+                                      FontFamily="Bahnschrift" />
+
+                            <Button Content="Criar usuario"
+                                    Command="{Binding AddUserCommand}"
+                                    Style="{StaticResource ActionButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource SectionBorderStyle}" Margin="8,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Usuario selecionado"
+                                       FontWeight="Bold"
+                                       FontSize="18"
+                                       FontFamily="Bahnschrift"
+                                       Foreground="#EEF5FD"
+                                       Margin="0,0,0,10" />
+
+                            <TextBlock Text="Nova senha"
+                                       Foreground="#AFC1D4"
+                                       FontFamily="Bahnschrift"
+                                       Margin="0,0,0,4"/>
+                            <PasswordBox Style="{StaticResource InputPasswordStyle}"
+                                         PasswordChanged="OnResetPasswordChanged" />
+
+                            <Button Content="Resetar senha"
+                                    Command="{Binding ResetPasswordCommand}"
+                                    Style="{StaticResource ActionButtonStyle}"
+                                    Margin="0,0,0,8" />
+
+                            <Button Content="Excluir usuario"
+                                    Command="{Binding DeleteUserCommand}"
+                                    Style="{StaticResource DangerActionButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="3"
+                        Style="{StaticResource SectionBorderStyle}"
+                        Padding="10,8">
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="#D6E5F5"
+                               FontFamily="Bahnschrift"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,361 @@
+<UserControl x:Class="LegislativoTimer.Wpf.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:LegislativoTimer.Wpf.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="560" d:DesignWidth="480"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="False"
+             TextOptions.TextFormattingMode="Ideal"
+             TextOptions.TextRenderingMode="ClearType">
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="CardBorder" Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardBorder"
+                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                     From="0.96" To="1" Duration="0:0:0.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardBorder"
+                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                     From="0.96" To="1" Duration="0:0:0.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="CardBorder"
+                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)"
+                                     From="24" To="0" Duration="0:0:0.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+    <UserControl.Resources>
+        <converters:PathToImageSourceConverter x:Key="PathToImageSourceConverter"/>
+        <converters:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter"/>
+
+        <!-- Cor institucional (gov.br / azul governo) -->
+        <SolidColorBrush x:Key="InstitutionalBlue" Color="#1351B4"/>
+        <SolidColorBrush x:Key="InstitutionalBlueHover" Color="#0C3D8A"/>
+        <SolidColorBrush x:Key="BorderNeutral" Color="#4A5568"/>
+        <SolidColorBrush x:Key="BorderFocus" Color="#60A5FA"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#F7FAFC"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#A0AEC0"/>
+        <SolidColorBrush x:Key="TextLabel" Color="#CBD5E0"/>
+        <SolidColorBrush x:Key="ErrorRed" Color="#FC8181"/>
+
+        <Style x:Key="InputFieldStyle" TargetType="Control">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <!-- Estilo dos campos com bordas arredondadas e hover elegante -->
+        <Style x:Key="InputFieldBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="#16202d"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#5A6578"/>
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                 To="1.015" Duration="0:0:0.2">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                 To="1.015" Duration="0:0:0.2">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                 To="1" Duration="0:0:0.25">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                 To="1" Duration="0:0:0.25">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="InstitutionalButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Background" Value="{StaticResource InstitutionalBlue}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="16,0"
+                                SnapsToDevicePixels="True"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="btnScale" ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.2" Color="#0C3D8A"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource InstitutionalBlueHover}"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="btnScale" Storyboard.TargetProperty="ScaleX"
+                                                             To="1.02" Duration="0:0:0.15">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="btnScale" Storyboard.TargetProperty="ScaleY"
+                                                             To="1.02" Duration="0:0:0.15">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="btnScale" Storyboard.TargetProperty="ScaleX"
+                                                             To="1" Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="btnScale" Storyboard.TargetProperty="ScaleY"
+                                                             To="1" Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="Background" Value="{StaticResource InstitutionalBlueHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid SnapsToDevicePixels="False" UseLayoutRounding="True"
+          MinWidth="320">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Fundo: gradiente tema escuro (tons azul-cinza) -->
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#1a2332" Offset="0"/>
+                <GradientStop Color="#0f1623" Offset="0.5"/>
+                <GradientStop Color="#0a0e17" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+        <!-- Overlay radial: centro mais claro, bordas normais -->
+        <Border>
+            <Border.Background>
+                <RadialGradientBrush GradientOrigin="0.5,0.35" Center="0.5,0.35" RadiusX="1" RadiusY="1">
+                    <GradientStop Color="#32F0F2F5" Offset="0"/>
+                    <GradientStop Color="#12E2E8F0" Offset="0.5"/>
+                    <GradientStop Color="#00000000" Offset="1"/>
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Área institucional: faixa superior tema escuro -->
+        <Border Grid.Row="0" Height="56" VerticalAlignment="Top"
+                BorderBrush="#2d3748"
+                BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1e2d3d" Offset="0"/>
+                    <GradientStop Color="#172234" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Card funcional: superfície escura elevada; sombra visível -->
+        <Border x:Name="CardBorder" Grid.Row="1"
+                Width="440" MinWidth="320" MaxWidth="520"
+                Padding="32"
+                CornerRadius="10"
+                Background="#1e2a3a"
+                BorderBrush="{StaticResource BorderNeutral}"
+                BorderThickness="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Margin="0,24,0,24"
+                SnapsToDevicePixels="False"
+                Opacity="0"
+                RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform ScaleX="0.96" ScaleY="0.96"/>
+                    <TranslateTransform Y="24"/>
+                </TransformGroup>
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="3" Opacity="0.4" Color="#000000" Direction="270"/>
+            </Border.Effect>
+
+            <StackPanel KeyboardNavigation.TabNavigation="Cycle">
+                <!-- 1. LOGO: primeiro ponto de reconhecimento, mais respiro -->
+                <Image Source="{Binding LogoPath, Converter={StaticResource PathToImageSourceConverter}}"
+                       Width="128" Height="128"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,28"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <!-- 2. TÍTULO: mais forte -->
+                <TextBlock Text="Acesso ao sistema"
+                           FontFamily="Segoe UI"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimary}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,6"/>
+
+                <!-- 3. SUBTÍTULO: mais leve, hierarquia clara -->
+                <TextBlock Text="Câmara Municipal de Ouvidor"
+                           FontFamily="Segoe UI"
+                           FontSize="13"
+                           Foreground="#94A3B8"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,28"/>
+
+                <!-- 4. CAMPOS (Supabase: e-mail; SQLite: usuário) -->
+                <TextBlock Text="E-mail ou usuário"
+                           FontFamily="Segoe UI"
+                           FontSize="13"
+                           Foreground="{StaticResource TextLabel}"
+                           Margin="0,0,0,6"/>
+                <Border x:Name="UserFieldBorder" Style="{StaticResource InputFieldBorderStyle}"
+                        BorderBrush="#4A5568">
+                    <TextBox x:Name="UsernameTextBox"
+                             Style="{StaticResource InputFieldStyle}"
+                             Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent"
+                             Foreground="{StaticResource TextPrimary}"
+                             BorderThickness="0"
+                             Margin="0"
+                             TabIndex="1"
+                             GotFocus="Field_GotFocus" LostFocus="Field_LostFocus"
+                             ToolTip="E-mail (Supabase) ou usuário (banco local)"/>
+                </Border>
+
+                <TextBlock Text="Senha"
+                           FontFamily="Segoe UI"
+                           FontSize="13"
+                           Foreground="{StaticResource TextLabel}"
+                           Margin="0,0,0,6"/>
+                <Border x:Name="PasswordFieldBorder" Style="{StaticResource InputFieldBorderStyle}"
+                        BorderBrush="#4A5568">
+                    <PasswordBox x:Name="PasswordBox"
+                                PasswordChanged="OnPasswordChanged"
+                                Height="44"
+                                FontFamily="Segoe UI"
+                                FontSize="15"
+                                Padding="12,10"
+                                VerticalContentAlignment="Center"
+                                Background="Transparent"
+                                Foreground="{StaticResource TextPrimary}"
+                                BorderThickness="0"
+                                TabIndex="2"
+                                GotFocus="Field_GotFocus" LostFocus="Field_LostFocus"
+                                ToolTip="Digite sua senha"/>
+                </Border>
+
+                <CheckBox Content="Lembrar usuário"
+                          IsChecked="{Binding RememberMe, UpdateSourceTrigger=PropertyChanged}"
+                          Foreground="{StaticResource TextLabel}"
+                          FontFamily="Segoe UI"
+                          FontSize="13"
+                          Margin="0,0,0,28"
+                          Cursor="Hand"
+                          TabIndex="3"/>
+
+                <!-- 5. BOTÃO (elemento mais importante) -->
+                <Button Content="Entrar"
+                        Command="{Binding LoginCommand}"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        TabIndex="4"
+                        IsDefault="True"
+                        ToolTip="Fazer login (Enter)"/>
+
+                <!-- Mensagem de erro (discreta) -->
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="{StaticResource ErrorRed}"
+                           FontFamily="Segoe UI"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           Margin="0,16,0,0"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

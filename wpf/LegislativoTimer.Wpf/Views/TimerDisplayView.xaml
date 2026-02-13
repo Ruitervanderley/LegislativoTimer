@@ -1,0 +1,225 @@
+<UserControl x:Class="LegislativoTimer.Wpf.Views.TimerDisplayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <DropShadowEffect x:Key="DisplayShadow" Color="#07111A" BlurRadius="28" ShadowDepth="0" Opacity="0.7"/>
+
+        <Style x:Key="DisplayProgressStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border BorderBrush="#3A556F"
+                                BorderThickness="1.4"
+                                CornerRadius="19"
+                                Background="#0A141D"
+                                SnapsToDevicePixels="True">
+                            <Grid x:Name="PART_Track"
+                                  Margin="3"
+                                  ClipToBounds="True">
+                                <Border x:Name="PART_Indicator"
+                                        HorizontalAlignment="Left"
+                                        CornerRadius="14"
+                                        Background="{TemplateBinding Foreground}"/>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Border Background="{Binding BackgroundStartBrush}"/>
+        <Border Background="{Binding BackgroundEndBrush}" Opacity="0.62"/>
+
+        <Canvas IsHitTestVisible="False">
+            <Ellipse Width="700" Height="700" Canvas.Left="-210" Canvas.Top="-260" Fill="#254662" Opacity="0.22"/>
+            <Ellipse Width="820" Height="820" Canvas.Right="-320" Canvas.Bottom="-380" Fill="#2A4D6D" Opacity="0.2"/>
+            <Rectangle Width="760" Height="760" Canvas.Left="690" Canvas.Top="-360" Fill="#14263A" Opacity="0.28">
+                <Rectangle.RenderTransform>
+                    <RotateTransform Angle="18"/>
+                </Rectangle.RenderTransform>
+            </Rectangle>
+        </Canvas>
+
+        <Border Margin="26"
+                Padding="30"
+                CornerRadius="30"
+                Background="{Binding CardBackgroundBrush}"
+                BorderBrush="{Binding CardBorderBrush}"
+                BorderThickness="1.8"
+                Effect="{StaticResource DisplayShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="PAINEL DE TEMPO - SESSAO LEGISLATIVA"
+                                   Foreground="{Binding PrimaryTextBrush}"
+                                   FontSize="34"
+                                   FontWeight="Bold"
+                                   FontFamily="Bahnschrift"/>
+                        <TextBlock Text="Controle visual em tempo real"
+                                   Foreground="{Binding SecondaryTextBrush}"
+                                   FontSize="18"
+                                   FontFamily="Bahnschrift"
+                                   Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Background="#1F3B54"
+                            BorderBrush="#486887"
+                            BorderThickness="1"
+                            CornerRadius="11"
+                            Padding="12,6"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentDateTimeText}"
+                                   Foreground="#EAF2FA"
+                                   FontWeight="SemiBold"
+                                   FontSize="19"
+                                   FontFamily="Bahnschrift"/>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="1"
+                        CornerRadius="24"
+                        Padding="12"
+                        Background="#0F1B29"
+                        BorderBrush="#2F4A64"
+                        BorderThickness="1.2">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#091622" BlurRadius="18" ShadowDepth="0" Opacity="0.9"/>
+                    </Border.Effect>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="TEMPO DE FALA"
+                                   FontFamily="Bahnschrift"
+                                   FontWeight="SemiBold"
+                                   FontSize="28"
+                                   Foreground="#AEC2D8"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,2,0,0"/>
+
+                        <TextBlock Grid.Row="1"
+                                   Text="{Binding RemainingText}"
+                                   FontSize="198"
+                                   FontWeight="Bold"
+                                   FontFamily="Bahnschrift"
+                                   Foreground="{Binding AccentBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Margin="0,-12,0,-12"
+                                   RenderTransformOrigin="0.5,0.5">
+                            <TextBlock.RenderTransform>
+                                <ScaleTransform/>
+                            </TextBlock.RenderTransform>
+                            <TextBlock.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                             From="1"
+                                                             To="1.018"
+                                                             Duration="0:0:1.8"/>
+                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                                             From="1"
+                                                             To="1.018"
+                                                             Duration="0:0:1.8"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </TextBlock.Triggers>
+                        </TextBlock>
+
+                        <StackPanel Grid.Row="2"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,2">
+                            <TextBlock Text="{Binding SpeechTimeText}"
+                                       Foreground="{Binding SecondaryTextBrush}"
+                                       FontSize="30"
+                                       FontWeight="SemiBold"
+                                       FontFamily="Bahnschrift"
+                                       Margin="0,0,14,0"/>
+                            <TextBlock Text="|"
+                                       Foreground="#6E89A4"
+                                       FontSize="30"
+                                       FontFamily="Bahnschrift"
+                                       Margin="0,0,14,0"/>
+                            <TextBlock Text="{Binding StatusText}"
+                                       Foreground="{Binding PrimaryTextBrush}"
+                                       FontSize="30"
+                                       FontWeight="SemiBold"
+                                       FontFamily="Bahnschrift"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="2" Margin="0,16,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <ProgressBar Grid.Row="0"
+                                 Minimum="0"
+                                 Maximum="1"
+                                 Value="{Binding Progress}"
+                                 Foreground="{Binding AccentBrush}"
+                                 Style="{StaticResource DisplayProgressStyle}"/>
+
+                    <UniformGrid Grid.Row="1"
+                                 Rows="1"
+                                 Columns="24"
+                                 Margin="8,8,8,0">
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                        <Border Background="#2D445B" CornerRadius="1" Margin="1,0" Height="5"/>
+                    </UniformGrid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,6 @@
+{
+  "supabaseUrl": "https://SEU_PROJECT_REF.supabase.co",
+  "supabaseServiceRoleKey": "sua-service-role-key-aqui",
+  "tenantId": "uuid-do-tenant-ou-vazio",
+  "licenseKey": "legislativo-timer-ouvidor-2025"
+}
